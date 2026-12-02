@@ -16,6 +16,7 @@
     <button type="button" data-editor-action="source" class="editor-button">Page</button>
     <button type="button" data-editor-action="pages" class="editor-button">Pages</button>
     <button type="button" data-editor-action="new" class="editor-button">+ New</button>
+    <button type="button" data-editor-action="reviews" class="editor-button">Reviews</button>
     <button type="button" data-editor-action="exit" class="editor-button">Exit</button>
     <button type="button" data-editor-action="lock" class="editor-button editor-button--quiet">Lock</button>
   </div>
@@ -84,5 +85,18 @@
       <button type="button" class="editor-button" data-dialog-close="editor-new-dialog">Cancel</button>
       <button type="button" class="editor-button editor-button--primary" id="editor-new-create">Create</button>
     </footer>
+  </div>
+</dialog>
+
+<dialog class="editor-dialog" id="editor-reviews-dialog" aria-labelledby="editor-reviews-title">
+  <div class="editor-dialog__shell editor-dialog__shell--wide">
+    <header class="editor-dialog__header">
+      <div>
+        <span class="editor-dialog__eyebrow">INBOX</span>
+        <h2 id="editor-reviews-title">Pending reviews</h2>
+      </div>
+      <button type="button" class="editor-dialog__close" data-dialog-close="editor-reviews-dialog" aria-label="Close">×</button>
+    </header>
+    <div class="editor-reviews" id="editor-reviews-list"></div>
   </div>
 </dialog>

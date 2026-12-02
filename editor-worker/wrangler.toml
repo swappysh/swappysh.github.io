@@ -10,6 +10,7 @@ GITHUB_BRANCH = "master"
 OWNER_GITHUB_ID = "7112252"
 GITHUB_REPOSITORY_ID = "55292565"
 SAVES_WORKER_URL = "https://saves-worker.swappysh.workers.dev"
+REVIEWS_WORKER_URL = "https://reviews-worker.swappysh.workers.dev"
 
 [[kv_namespaces]]
 binding = "SESSIONS"
@@ -24,6 +25,7 @@ GITHUB_BRANCH = "master"
 OWNER_GITHUB_ID = "7112252"
 GITHUB_REPOSITORY_ID = "55292565"
 SAVES_WORKER_URL = "http://localhost:8788"
+REVIEWS_WORKER_URL = "http://localhost:8789"
 
 [[env.development.kv_namespaces]]
 binding = "SESSIONS"

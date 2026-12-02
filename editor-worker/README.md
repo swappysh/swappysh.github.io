@@ -9,7 +9,8 @@ The Worker enforces all of these rules on every request:
 - the browser origin must be listed in `SITE_ORIGINS`;
 - the GitHub user ID must be `7112252` (`swappysh`);
 - the GitHub user token is restricted to repository ID `55292565`;
-- reads and writes are limited to kebab-case Markdown paths below `content/`;
+- reads and writes are limited to kebab-case Markdown paths below `content/`, plus
+  `data/reviews.json`, which only the review approve route writes;
 - writes use the current file SHA, so concurrent edits fail instead of overwriting each other.
 
 ## One-time setup
@@ -81,6 +82,14 @@ npx wrangler secret put SAVES_WRITE_TOKEN
 
 Set `SAVES_WORKER_URL` in `wrangler.toml` to the deployed saves Worker URL.
 
+To enable the review inbox, deploy `reviews-worker` first (see its README), then add its admin token:
+
+```bash
+npx wrangler secret put REVIEWS_ADMIN_TOKEN
+```
+
+Set `REVIEWS_WORKER_URL` in `wrangler.toml` to the deployed reviews Worker URL.
+
 ## Using the editor
 
 On any site page, type `:edit`. On a touch device, press and hold the `$ bash ./swapnil.sh` logo.
@@ -90,6 +99,9 @@ After GitHub verifies the owner account, click a paragraph, heading, or list to 
 - **Page** edits the current page's title, description, draft state, and Markdown.
 - **Pages** opens every Markdown file, including drafts.
 - **+ New** creates a page or blog post.
+- **Reviews** lists pending feedback from `/reviews/`. **Approve** asks for a "How I know them" note
+  and commits the entry to `data/reviews.json`; **Reject** deletes it. Entries marked private can
+  only be rejected.
 - **Exit** closes insert mode while leaving the tab authenticated.
 - **Lock** destroys the server session and removes the tab's session ID.
 
