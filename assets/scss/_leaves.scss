@@ -15,8 +15,18 @@
   }
 }
 
+// Leaves stay full in the sidebar and right margin and fade to 20% over the text column
+// (col 1 is 260px, prose runs about 292-891px). Phones have no margins, so the whole overlay dims.
 .mode-summer #leaves-overlay {
   opacity: 1;
+  -webkit-mask-image: linear-gradient(to right, #000 0 210px, rgba(0, 0, 0, 0.2) 285px 900px, #000 1040px);
+  mask-image: linear-gradient(to right, #000 0 210px, rgba(0, 0, 0, 0.2) 285px 900px, #000 1040px);
+
+  @media (max-width: 768px) {
+    -webkit-mask-image: none;
+    mask-image: none;
+    opacity: 0.35;
+  }
 }
 
 .audio-toggle {

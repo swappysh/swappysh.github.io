@@ -34,6 +34,14 @@ theme        = "hello-friend-ng"
   footerLeft  = "Powered by <a href=\"https://gohugo.io\">Hugo</a>"
   footerRight = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>'
 
+  # Sunset mode draws the sky over this spot (city level): the owner's current city.
+  # It may later be updated automatically.
+  [params.sunset]
+    lat   = 37.77
+    lon   = -122.42
+    tz    = "America/Los_Angeles"
+    label = "Swapnil"
+
 [privacy.youtube]
   privacyEnhanced = true
 
