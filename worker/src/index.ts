@@ -13,6 +13,8 @@ interface Env {
   saves: KVNamespace;
   WRITE_SECRET: string;
   READ_SECRET: string;
+  // Shared with editor-worker; accepted wherever READ_SECRET or WRITE_SECRET is.
+  EDITOR_SECRET?: string;
   ENVIRONMENT: string;
 }
 
@@ -147,10 +149,11 @@ export default {
     }
 
     const token = request.headers.get('Authorization')?.replace('Bearer ', '').trim();
+    const isEditor = !!env.EDITOR_SECRET && token === env.EDITOR_SECRET;
 
     // POST /api/save
     if (request.method === 'POST' && url.pathname === '/api/save') {
-      if (token !== env.WRITE_SECRET) return unauthorized(cors);
+      if (token !== env.WRITE_SECRET && !isEditor) return unauthorized(cors);
 
       let body: SaveBody;
       try {
@@ -200,7 +203,7 @@ export default {
 
     // GET /api/list
     if (request.method === 'GET' && url.pathname === '/api/list') {
-      if (token !== env.READ_SECRET) return unauthorized(cors);
+      if (token !== env.READ_SECRET && !isEditor) return unauthorized(cors);
 
       const limit = Math.min(parseInt(url.searchParams.get('limit') ?? '100', 10), 200);
       const offset = Math.max(parseInt(url.searchParams.get('offset') ?? '0', 10), 0);
@@ -221,7 +224,7 @@ export default {
 
     // GET /api/tags
     if (request.method === 'GET' && url.pathname === '/api/tags') {
-      if (token !== env.READ_SECRET && token !== env.WRITE_SECRET) return unauthorized(cors);
+      if (token !== env.READ_SECRET && token !== env.WRITE_SECRET && !isEditor) return unauthorized(cors);
       const raw = await env.saves.get('index:tags');
       const tags: string[] = raw ? (JSON.parse(raw) as string[]) : [];
       return json({ tags }, 200, cors);
@@ -229,7 +232,7 @@ export default {
 
     // POST /api/tags
     if (request.method === 'POST' && url.pathname === '/api/tags') {
-      if (token !== env.WRITE_SECRET) return unauthorized(cors);
+      if (token !== env.WRITE_SECRET && !isEditor) return unauthorized(cors);
       let body: { name?: unknown };
       try {
         body = (await request.json()) as { name?: unknown };
@@ -245,7 +248,7 @@ export default {
     // PATCH /api/item/:id
     const itemMatch = url.pathname.match(/^\/api\/item\/([a-zA-Z0-9]+)$/);
     if (request.method === 'PATCH' && itemMatch) {
-      if (token !== env.WRITE_SECRET) return unauthorized(cors);
+      if (token !== env.WRITE_SECRET && !isEditor) return unauthorized(cors);
 
       let body: UpdateSaveBody;
       try {
@@ -292,7 +295,7 @@ export default {
 
     // DELETE /api/item/:id
     if (request.method === 'DELETE' && itemMatch) {
-      if (token !== env.WRITE_SECRET) return unauthorized(cors);
+      if (token !== env.WRITE_SECRET && !isEditor) return unauthorized(cors);
 
       const id = itemMatch[1];
       const itemRaw = await env.saves.get(`item:${id}`, 'json') as SaveItem | null;

@@ -14,6 +14,7 @@ npx wrangler deploy
 
 The owner-only tag controls on `/saves/` proxy through `editor-worker`. Configure that Worker with
 `SAVES_WORKER_URL`, plus `SAVES_READ_TOKEN` and `SAVES_WRITE_TOKEN` secrets matching this Worker.
+Both editor secrets hold the same value as this Worker's `EDITOR_SECRET`, which works wherever `READ_SECRET` or `WRITE_SECRET` does.
 
 KV namespace IDs are already in `wrangler.toml` — no need to recreate them.
 
