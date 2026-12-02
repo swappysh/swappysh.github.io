@@ -1,0 +1,241 @@
+// Sunset mode: light reading panels over a drawn beach (see static/js/sunset.js).
+// After sunset, sunset.js adds .sun-dusk and the panels turn dark.
+.mode-sunset {
+  --bg:    #fbf3e8;
+  --panel: rgba(252, 245, 236, 0.88);
+  --text:  #1f1a17;
+  --muted: #5e524a;
+  --mid:   #7a6d64;
+  --line:  rgba(70, 45, 30, 0.18);
+  --hi:    #000000;
+  --focus: #a04a00;
+
+  a {
+    text-decoration-color: #b39a88;
+    &:hover {
+      color: #000;
+    }
+  }
+}
+
+.mode-sunset.sun-dusk {
+  --bg:    #161a30;
+  --panel: rgba(20, 24, 44, 0.84);
+  --text:  #efe8df;
+  --muted: #b8b0c8;
+  --mid:   #8e88a6;
+  --line:  rgba(255, 255, 255, 0.14);
+  --hi:    #ffffff;
+  --focus: #ffb36b;
+
+  a {
+    text-decoration-color: #6f6a88;
+    &:hover {
+      color: #fff;
+    }
+  }
+}
+
+#sunset-scene {
+  --horizon: 52%;
+  --sun-x: 72%;
+  --sun-r: clamp(26px, 4.2vmin, 48px);
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  display: none;
+  overflow: hidden;
+  pointer-events: none;
+
+  @media (max-width: 768px) {
+    --horizon: 30%;
+  }
+}
+
+.mode-sunset #sunset-scene {
+  display: block;
+}
+
+.sunset-sky {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to bottom,
+    var(--sky-top) 0%,
+    var(--sky-mid) calc(var(--horizon) * 0.72),
+    var(--sky-low) var(--horizon));
+}
+
+.sunset-sun {
+  position: absolute;
+  left: calc(var(--sun-x) - var(--sun-r));
+  top: calc(var(--horizon) - var(--sun-r) - var(--sun-lift) * var(--sun-r));
+  width: calc(var(--sun-r) * 2);
+  height: calc(var(--sun-r) * 2);
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffaf0 0%, var(--sky-sun) 58%, var(--sky-glow) 100%);
+  box-shadow:
+    0 0 calc(var(--sun-r) * 1.2) calc(var(--sun-r) * 0.5) color-mix(in srgb, var(--sky-glow) 55%, transparent),
+    0 0 calc(var(--sun-r) * 6) calc(var(--sun-r) * 2.5) color-mix(in srgb, var(--sky-glow) 22%, transparent);
+}
+
+.sunset-sea {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--horizon);
+  bottom: 0;
+  overflow: hidden;
+  background: linear-gradient(to bottom, var(--sky-seaTop) 0%, var(--sky-seaLow) 70%);
+}
+
+.sunset-waves {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 13px, rgba(255, 255, 255, 0.045) 13px 14px),
+    repeating-linear-gradient(to bottom, transparent 0 8px, rgba(0, 0, 0, 0.03) 8px 9px);
+  animation: sunset-waves 7s linear infinite;
+
+  // On 2x phone screens the 1px lines read as stripes.
+  @media (max-width: 768px) {
+    display: none;
+  }
+}
+
+.sunset-glare {
+  position: absolute;
+  top: 0;
+  left: calc(var(--sun-x) - var(--sun-r) * 2.2);
+  width: calc(var(--sun-r) * 4.4);
+  height: 62%;
+  opacity: var(--glare);
+  background: repeating-linear-gradient(to bottom,
+    transparent 0 5px,
+    color-mix(in srgb, var(--sky-sun) 80%, white) 5px 7px);
+  -webkit-mask-image: radial-gradient(ellipse 50% 100% at 50% 0, #000 0%, transparent 100%);
+  mask-image: radial-gradient(ellipse 50% 100% at 50% 0, #000 0%, transparent 100%);
+  animation: sunset-glare 3.2s ease-in-out infinite alternate;
+}
+
+.sunset-sand {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 34%;
+
+  @media (max-width: 768px) {
+    height: 22%;
+  }
+}
+
+.sunset-sand__wet {
+  fill: var(--sky-sandLow);
+}
+
+.sunset-sand__dry {
+  fill: var(--sky-sand);
+}
+
+.sunset-foam {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.55);
+  stroke-width: 2;
+  stroke-dasharray: 60 14 30 10;
+  vector-effect: non-scaling-stroke;
+  animation: sunset-foam 9s linear infinite;
+}
+
+@keyframes sunset-waves {
+  to { background-position: 0 28px, 0 18px; }
+}
+
+@keyframes sunset-glare {
+  from { background-position: 0 0; transform: scaleX(0.92); }
+  to   { background-position: 0 9px; transform: scaleX(1.06); }
+}
+
+@keyframes sunset-foam {
+  to { stroke-dashoffset: -228; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sunset-waves,
+  .sunset-glare,
+  .sunset-foam {
+    animation: none;
+  }
+}
+
+// Reading panels. On the home page the ambient video hides, so its box is a window onto the beach.
+.mode-sunset {
+  .header,
+  .site-col-1,
+  .content-section,
+  .site-col-2 > main:not(:has(.profile-section)),
+  .footer {
+    background: var(--panel);
+  }
+
+  // No blur on the sidebar: backdrop-filter would pin its fixed mood picker to the column.
+  .header,
+  .content-section,
+  .site-col-2 > main:not(:has(.profile-section)),
+  .footer {
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+  }
+
+  .content-section,
+  .site-col-2 > main:not(:has(.profile-section)) {
+    padding: var(--space-lg);
+    border-radius: var(--radius-md);
+  }
+
+  .profile-section {
+    position: relative;
+  }
+
+  .profile-section .profile-img {
+    visibility: hidden;
+  }
+}
+
+.sunset-caption {
+  display: none;
+  position: fixed;
+  right: calc(var(--space-lg) + 56px);
+  bottom: var(--space-lg);
+  z-index: 10;
+  margin: 0;
+  padding: var(--space-2xs) var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+
+  @media (max-width: 768px) {
+    right: auto;
+    left: var(--space-md);
+    bottom: var(--space-md);
+  }
+}
+
+// On the home page the caption sits in the beach window instead of floating over text.
+.profile-section .sunset-caption {
+  position: absolute;
+  left: var(--space-sm);
+  right: auto;
+  bottom: var(--space-sm);
+
+  // On phones the glare column runs through the bottom of the window, so the caption sits in the sky.
+  @media (max-width: 768px) {
+    top: var(--space-sm);
+    bottom: auto;
+  }
+}
+
+.mode-sunset .sunset-caption {
+  display: block;
+}

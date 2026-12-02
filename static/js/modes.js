@@ -1,5 +1,5 @@
 (function () {
-  const MODES = ['night', 'day', 'summer'];
+  const MODES = ['night', 'day', 'summer', 'sunset'];
   const STORAGE_KEY = 'site-mode';
   const controls = document.querySelectorAll('.mode-picker [data-mode]');
 

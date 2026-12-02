@@ -10,7 +10,8 @@
 {{- end -}}
 <body class="mode-night"
       data-editor-api="{{ .Site.Params.editorApiURL }}"
-      {{ with $editorSource }}data-editor-source="{{ . }}"{{ end }}>
+      {{ with $editorSource }}data-editor-source="{{ . }}"{{ end }}
+      {{ with .Site.Params.sunset }}data-sunset-lat="{{ .lat }}" data-sunset-lon="{{ .lon }}" data-sunset-tz="{{ .tz }}" data-sunset-label="{{ .label }}"{{ end }}>
 
 <a href="#main" class="skip-link screen-reader-text">Skip to main content</a>
 
@@ -46,6 +47,7 @@
 <script src="/js/modes.js" defer></script>
 <script src="/js/reveals.js" defer></script>
 <script src="/js/leaves.js" defer></script>
+<script src="/js/sunset.js" defer></script>
 <script src="/js/audio.js" defer></script>
 <script src="/js/site.js?v=5" defer></script>
 <script src="/js/editor.js" defer></script>
