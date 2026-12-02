@@ -1,0 +1,24 @@
+name = "reviews-worker"
+main = "src/index.ts"
+compatibility_date = "2026-09-01"
+
+[vars]
+SITE_ORIGINS = "https://swappysh.github.io"
+
+# Created 2026-12-02 with:
+#   npx wrangler kv namespace create reviews
+#   npx wrangler kv namespace create reviews --preview
+[[kv_namespaces]]
+binding = "REVIEWS"
+id = "ff8b8033747e4e848ff768a779c41c8a"
+preview_id = "ce4c3a92f7b34de88fc130cac10dd947"
+
+# Secrets are NOT stored here. Set the one the editor uses with:
+#   npx wrangler secret put ADMIN_TOKEN
+
+[env.development.vars]
+SITE_ORIGINS = "http://localhost:1313"
+
+[[env.development.kv_namespaces]]
+binding = "REVIEWS"
+id = "ce4c3a92f7b34de88fc130cac10dd947"

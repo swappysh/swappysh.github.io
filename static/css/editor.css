@@ -414,6 +414,73 @@ body.editor-active [contenteditable="true"]:focus {
   font-size: var(--text-sm);
 }
 
+.editor-reviews {
+  min-height: 8rem;
+  overflow: auto;
+  padding: 0.5rem 1rem;
+  color: var(--muted);
+  font: var(--text-sm)/1.6 var(--font-mono);
+}
+
+.editor-reviews__item {
+  display: grid;
+  gap: 0.5rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.editor-reviews__who {
+  color: var(--hi);
+  font-size: var(--text-base);
+}
+
+.editor-reviews__meta {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.editor-reviews__text {
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  white-space: pre-line;
+}
+
+.editor-reviews__note {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.editor-reviews__note textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--bg) 96%, var(--text));
+  color: var(--text);
+  font: var(--text-sm)/1.6 var(--font-mono);
+  padding: 0.5rem 0.75rem;
+  resize: vertical;
+}
+
+.editor-reviews__note textarea:focus {
+  border-color: var(--focus);
+}
+
+.editor-reviews__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.editor-reviews__actions > span {
+  flex: 1;
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
 @keyframes editor-rise {
   from {
     opacity: 0;

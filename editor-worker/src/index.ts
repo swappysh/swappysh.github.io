@@ -12,6 +12,8 @@ interface Env {
   SAVES_WORKER_URL: string;
   SAVES_READ_TOKEN: string;
   SAVES_WRITE_TOKEN: string;
+  REVIEWS_WORKER_URL: string;
+  REVIEWS_ADMIN_TOKEN: string;
 }
 
 interface EditorSession {
@@ -63,6 +65,31 @@ interface UpdateFileBody {
   content?: unknown;
 }
 
+interface PendingReview {
+  id: string;
+  name: string;
+  anonymous: boolean;
+  relation: string;
+  text: string;
+  workAgain: boolean;
+  hangAgain: boolean;
+  tags: string[];
+  public: boolean;
+  createdAt: string;
+}
+
+interface PublishedReview {
+  id: string;
+  name: string;
+  relation: string;
+  text: string;
+  workAgain: boolean;
+  hangAgain: boolean;
+  tags: string[];
+  year: number;
+  note: string;
+}
+
 class HttpError extends Error {
   constructor(public status: number, message: string) {
     super(message);
@@ -74,6 +101,8 @@ const decoder = new TextDecoder();
 const SESSION_TTL_SECONDS = 7 * 24 * 60 * 60;
 const MAX_CONTENT_BYTES = 1_000_000;
 const GITHUB_API_VERSION = '2022-11-28';
+const REVIEWS_DATA_PATH = 'data/reviews.json';
+const MAX_REVIEW_NOTE = 600;
 
 function allowedOrigins(env: Env): string[] {
   return env.SITE_ORIGINS.split(',').map((origin) => origin.trim()).filter(Boolean);
@@ -93,7 +122,7 @@ function corsHeaders(request: Request, env: Env): Record<string, string> {
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Headers': 'Authorization, Content-Type',
-    'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, PUT, POST, PATCH, OPTIONS',
     'Access-Control-Max-Age': '86400',
     Vary: 'Origin',
   };
@@ -262,6 +291,81 @@ async function savesApi<T>(
     throw new HttpError(status, data.error ?? 'The saves service rejected the request.');
   }
   return data as T;
+}
+
+async function reviewsApi<T>(env: Env, path: string, init: RequestInit = {}): Promise<T> {
+  const response = await fetch(`${env.REVIEWS_WORKER_URL.replace(/\/$/, '')}${path}`, {
+    ...init,
+    headers: {
+      Authorization: `Bearer ${env.REVIEWS_ADMIN_TOKEN}`,
+      'Content-Type': 'application/json',
+      ...init.headers,
+    },
+  });
+  const data = await response.json().catch(() => ({})) as { error?: string };
+  if (!response.ok) {
+    // A 401 here means REVIEWS_ADMIN_TOKEN is wrong, not that the owner's session expired.
+    if (response.status === 401) throw new HttpError(502, 'REVIEWS_ADMIN_TOKEN does not match the reviews Worker.');
+    const status = response.status >= 400 && response.status < 500 ? response.status : 502;
+    throw new HttpError(status, data.error ?? 'The reviews service rejected the request.');
+  }
+  return data as T;
+}
+
+// Approving appends the review to data/reviews.json on the deploy branch, so
+// it goes live with the next Pages build. The pending copy is deleted after.
+async function approveReview(env: Env, token: string, id: string, rawNote: unknown): Promise<{ approved: string; commit: string }> {
+  if (typeof rawNote !== 'string' || !rawNote.trim()) {
+    throw new HttpError(400, 'Add a "How I know them" note first.');
+  }
+  const note = rawNote.trim();
+  if (note.length > MAX_REVIEW_NOTE) throw new HttpError(400, `The note can be at most ${MAX_REVIEW_NOTE} characters.`);
+
+  const pending = await reviewsApi<PendingReview>(env, `/api/pending/${id}`);
+  if (!pending.public) throw new HttpError(409, 'They did not agree to show this publicly.');
+
+  const contentsUrl = `https://api.github.com/repos/${encodeURIComponent(env.GITHUB_OWNER)}/${encodeURIComponent(env.GITHUB_REPO)}/contents/${encodedPath(REVIEWS_DATA_PATH)}`;
+  const file = await github<GitHubContent>(
+    `${contentsUrl}?ref=${encodeURIComponent(env.GITHUB_BRANCH)}`,
+    token,
+  );
+  if (file.type !== 'file' || file.encoding !== 'base64' || file.content === undefined) {
+    throw new HttpError(404, 'The reviews data file is missing.');
+  }
+  let data: { reviews?: PublishedReview[] };
+  try {
+    data = JSON.parse(base64ToUtf8(file.content)) as { reviews?: PublishedReview[] };
+  } catch {
+    throw new HttpError(502, 'The reviews data file is not valid JSON.');
+  }
+  const reviews = Array.isArray(data.reviews) ? data.reviews : [];
+
+  let commit = '';
+  if (!reviews.some((review) => review.id === pending.id)) {
+    reviews.unshift({
+      id: pending.id,
+      name: pending.anonymous ? '' : pending.name,
+      relation: pending.relation,
+      text: pending.text,
+      workAgain: pending.workAgain,
+      hangAgain: pending.hangAgain,
+      tags: pending.tags,
+      year: new Date(pending.createdAt).getUTCFullYear(),
+      note,
+    });
+    const updated = await github<{ commit: { sha: string } }>(contentsUrl, token, {
+      method: 'PUT',
+      body: JSON.stringify({
+        message: `content(reviews): approve review ${pending.id}`,
+        branch: env.GITHUB_BRANCH,
+        sha: file.sha,
+        content: utf8ToBase64(`${JSON.stringify({ ...data, reviews }, null, 2)}\n`),
+      }),
+    });
+    commit = updated.commit.sha;
+  }
+  await reviewsApi(env, `/api/pending/${id}`, { method: 'DELETE' });
+  return { approved: id, commit };
 }
 
 async function exchangeToken(
@@ -461,6 +565,25 @@ async function handleApi(request: Request, env: Env): Promise<Response> {
       { method: 'PATCH', body },
       true,
     ));
+  }
+
+  if (url.pathname === '/api/reviews/pending' && request.method === 'GET') {
+    return json(request, env, await reviewsApi<{ items: PendingReview[] }>(env, '/api/pending'));
+  }
+
+  const reviewMatch = url.pathname.match(/^\/api\/reviews\/([a-f0-9]{12})\/(approve|reject)$/);
+  if (reviewMatch && request.method === 'POST') {
+    if (reviewMatch[2] === 'reject') {
+      await reviewsApi(env, `/api/pending/${reviewMatch[1]}`, { method: 'DELETE' });
+      return json(request, env, { rejected: reviewMatch[1] });
+    }
+    let body: { note?: unknown };
+    try {
+      body = await request.json() as { note?: unknown };
+    } catch {
+      throw new HttpError(400, 'Invalid JSON body.');
+    }
+    return json(request, env, await approveReview(env, authenticated.value.accessToken, reviewMatch[1], body.note));
   }
 
   if (url.pathname === '/api/files' && request.method === 'GET') {

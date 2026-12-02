@@ -31,6 +31,9 @@ theme        = "hello-friend-ng"
   # and the server-side owner ID check protect every content operation.
   editorApiURL = "https://site-editor.swappysh.workers.dev"
 
+  # Public inbox for the reviews form. Posts wait there until approved in the editor.
+  reviewsApiURL = "https://reviews-worker.swappysh.workers.dev"
+
   footerLeft  = "Powered by <a href=\"https://gohugo.io\">Hugo</a>"
   footerRight = '<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener">CC BY-NC 4.0</a>'
 
@@ -110,3 +113,8 @@ theme        = "hello-friend-ng"
       identifier = "posts"
       name       = "Posts"
       url        = "/posts/"
+
+    [[menu.main]]
+      identifier = "reviews"
+      name       = "What people say"
+      url        = "/reviews/"

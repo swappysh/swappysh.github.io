@@ -11,6 +11,7 @@
   var pageDialog = document.getElementById('editor-page-dialog');
   var pagesDialog = document.getElementById('editor-pages-dialog');
   var newDialog = document.getElementById('editor-new-dialog');
+  var reviewsDialog = document.getElementById('editor-reviews-dialog');
   var contentRoot = document.querySelector('[data-editor-content], .post-content');
   if (contentRoot) contentRoot.setAttribute('data-editor-content', '');
 
@@ -658,6 +659,103 @@
     }
   }
 
+  // Pending reviews come from strangers, so every field goes in as text only.
+  function reviewField(className, text) {
+    var node = document.createElement('div');
+    node.className = className;
+    node.textContent = text;
+    return node;
+  }
+
+  function renderReview(review, list) {
+    var item = document.createElement('article');
+    var who = review.anonymous || !review.name ? 'Anonymous' : review.name;
+    var meta = [review.relation, review.createdAt.slice(0, 10)];
+    var ticks = [];
+    if (review.workAgain) ticks.push('would work again');
+    if (review.hangAgain) ticks.push('would hang out again');
+    if (review.tags.length) ticks.push('tags: ' + review.tags.join(', '));
+    if (!review.public) ticks.push('private: not OK to show');
+    item.className = 'editor-reviews__item';
+    item.append(
+      reviewField('editor-reviews__who', who + (review.anonymous && review.name ? ' (' + review.name + ')' : '')),
+      reviewField('editor-reviews__meta', meta.join(' · ')),
+      reviewField('editor-reviews__text', review.text)
+    );
+    if (ticks.length) item.appendChild(reviewField('editor-reviews__meta', ticks.join(' · ')));
+
+    var noteLabel = document.createElement('label');
+    var note = document.createElement('textarea');
+    noteLabel.className = 'editor-reviews__note';
+    noteLabel.textContent = 'How I know them';
+    note.rows = 2;
+    note.maxLength = 600;
+    noteLabel.appendChild(note);
+
+    var actions = document.createElement('div');
+    var status = document.createElement('span');
+    var reject = document.createElement('button');
+    var approve = document.createElement('button');
+    actions.className = 'editor-reviews__actions';
+    status.setAttribute('aria-live', 'polite');
+    reject.type = 'button';
+    reject.className = 'editor-button';
+    reject.textContent = 'Reject';
+    approve.type = 'button';
+    approve.className = 'editor-button editor-button--primary';
+    approve.textContent = 'Approve';
+    approve.disabled = !review.public;
+    if (!review.public) approve.title = 'They asked to keep this private.';
+    actions.append(status, reject, approve);
+    if (review.public) item.appendChild(noteLabel);
+    item.appendChild(actions);
+
+    async function decide(action) {
+      var body = {};
+      if (action === 'approve') {
+        body.note = note.value.trim();
+        if (!body.note) {
+          status.textContent = 'write how you know them first';
+          note.focus();
+          return;
+        }
+      } else if (!window.confirm('Delete this review for good?')) {
+        return;
+      }
+      approve.disabled = true;
+      reject.disabled = true;
+      status.textContent = action === 'approve' ? 'committing…' : 'deleting…';
+      try {
+        await request('/api/reviews/' + review.id + '/' + action, { method: 'POST', body: JSON.stringify(body) });
+        item.remove();
+        if (!list.children.length) list.textContent = 'No pending reviews.';
+        setStatus(action === 'approve' ? 'review approved, site rebuilds in a minute' : 'review deleted');
+      } catch (error) {
+        status.textContent = error.message;
+        approve.disabled = !review.public;
+        reject.disabled = false;
+      }
+    }
+
+    reject.addEventListener('click', function () { decide('reject'); });
+    approve.addEventListener('click', function () { decide('approve'); });
+    list.appendChild(item);
+  }
+
+  async function openReviews() {
+    var list = document.getElementById('editor-reviews-list');
+    list.textContent = 'loading…';
+    reviewsDialog.showModal();
+    try {
+      var result = await request('/api/reviews/pending');
+      list.replaceChildren();
+      if (!result.items.length) list.textContent = 'No pending reviews.';
+      result.items.forEach(function (review) { renderReview(review, list); });
+    } catch (error) {
+      list.textContent = error.message;
+    }
+  }
+
   function slugify(value) {
     return value.toLowerCase().trim()
       .replace(/[^a-z0-9]+/g, '-')
@@ -781,6 +879,7 @@
       newDialog.showModal();
       document.getElementById('editor-new-title-field').focus();
     }
+    if (action === 'reviews') openReviews();
     if (action === 'exit') exitEditor();
     if (action === 'lock') lockEditor();
   });
@@ -808,7 +907,7 @@
     });
   });
 
-  [pageDialog, pagesDialog, newDialog].forEach(function (dialog) {
+  [pageDialog, pagesDialog, newDialog, reviewsDialog].forEach(function (dialog) {
     dialog.addEventListener('click', function (event) {
       if (event.target === dialog) dialog.close();
     });

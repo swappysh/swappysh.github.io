@@ -1,0 +1,114 @@
+{{ define "main" }}
+{{- $reviews := site.Data.reviews.reviews | default slice -}}
+{{- $groups := slice "work" "school" "friends" "family" -}}
+<main class="post reviews">
+  <header class="reviews-header">
+    <h1>{{ .Title | markdownify }}</h1>
+    <div class="post-content reviews-lede" data-editor-content>{{ .Content }}</div>
+  </header>
+
+  {{ if $reviews }}
+  <div class="reviews-filters" role="toolbar" aria-label="Filter reviews">
+    <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">All · {{ len $reviews }}</button>
+    {{- range $groups }}
+    {{- $group := . -}}
+    {{- $count := 0 -}}
+    {{- range $reviews }}{{ if in .tags $group }}{{ $count = add $count 1 }}{{ end }}{{ end }}
+    {{- if $count }}
+    <button type="button" class="filter-btn" data-filter="{{ $group }}" aria-pressed="false">{{ $group | title }} · {{ $count }}</button>
+    {{- end }}
+    {{- end }}
+  </div>
+
+  <div class="review-cards">
+    {{ range $reviews }}
+    {{- $anonymous := eq (trim .name " ") "" -}}
+    {{- $initials := "?" -}}
+    {{- if not $anonymous -}}
+      {{- $initials = "" -}}
+      {{- range first 2 (split (trim .name " ") " ") }}{{ $initials = printf "%s%s" $initials (substr . 0 1 | upper) }}{{ end -}}
+    {{- end }}
+    <article class="review-card" data-tags="{{ delimit .tags " " }}">
+      <div class="review-card__body">
+        <div class="review-card__who">
+          <span class="review-card__avatar" aria-hidden="true">{{ $initials }}</span>
+          <div>
+            <div class="review-card__name">{{ if $anonymous }}Anonymous{{ else }}{{ .name }}{{ end }}</div>
+            <div class="review-card__rel">{{ .relation }}</div>
+          </div>
+          <span class="review-card__year">{{ .year }}</span>
+        </div>
+        <blockquote class="review-card__quote">
+          {{ range split .text "\n\n" }}<p>{{ . }}</p>{{ end }}
+        </blockquote>
+        {{ if or .workAgain .hangAgain }}
+        <ul class="review-card__again">
+          {{ if .workAgain }}<li>Would work with again</li>{{ end }}
+          {{ if .hangAgain }}<li>Would hang out again</li>{{ end }}
+        </ul>
+        {{ end }}
+        {{ with .tags }}
+        <ul class="review-chips" aria-label="Tags">
+          {{ range . }}<li class="review-chip">{{ . }}</li>{{ end }}
+        </ul>
+        {{ end }}
+      </div>
+      {{ with .note }}
+      <div class="review-card__mine">
+        <span class="review-card__me" aria-hidden="true">me</span>
+        <p><span class="review-card__mine-label">How I know them:</span> {{ . }}</p>
+      </div>
+      {{ end }}
+    </article>
+    {{ end }}
+  </div>
+  {{ else }}
+  <p class="reviews-empty">No reviews yet. <a href="#leave">Be the first.</a></p>
+  {{ end }}
+
+  <h2 id="leave" class="reviews-form-title">Leave feedback</h2>
+  <form class="review-form" id="review-form" data-api="{{ site.Params.reviewsApiURL }}" novalidate>
+    <div class="review-form__two">
+      <div class="review-form__row">
+        <label class="review-form__label" for="review-name">your name</label>
+        <input class="review-form__input" id="review-name" name="name" maxlength="80" autocomplete="name" placeholder="Name">
+        <label class="review-form__check"><input type="checkbox" name="anonymous"> show me as Anonymous</label>
+      </div>
+      <div class="review-form__row">
+        <label class="review-form__label" for="review-relation">how do you know me?</label>
+        <input class="review-form__input" id="review-relation" name="relation" maxlength="120" required placeholder="e.g. we worked on the same team">
+      </div>
+    </div>
+    <div class="review-form__row">
+      <label class="review-form__label" for="review-text">your review</label>
+      <textarea class="review-form__input review-form__area" id="review-text" name="text" maxlength="2000" required placeholder="What was it like to work, study or hang out with me?"></textarea>
+    </div>
+    <fieldset class="review-form__row">
+      <legend class="review-form__label">would you…</legend>
+      <div class="review-form__inline">
+        <label class="review-form__check"><input type="checkbox" name="workAgain"> work with me again</label>
+        <label class="review-form__check"><input type="checkbox" name="hangAgain"> hang out again</label>
+      </div>
+    </fieldset>
+    <fieldset class="review-form__row">
+      <legend class="review-form__label">tags (optional)</legend>
+      <div class="review-form__tags">
+        {{ range slice "work" "school" "friends" "family" "ideas" "advice" "humor" }}
+        <label class="review-tag"><input type="checkbox" name="tags" value="{{ . }}"><span>{{ . }}</span></label>
+        {{ end }}
+      </div>
+    </fieldset>
+    <div class="review-form__hp" aria-hidden="true">
+      <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+    <div class="review-form__row">
+      <label class="review-form__check"><input type="checkbox" name="public"> OK to show this publicly</label>
+    </div>
+    <div class="review-form__foot">
+      <span class="review-form__status" id="review-status" role="status" aria-live="polite">Entries appear here only after I approve them.</span>
+      <button type="submit" class="review-form__send">Send</button>
+    </div>
+  </form>
+</main>
+<script src="/js/reviews.js" defer></script>
+{{ end }}
