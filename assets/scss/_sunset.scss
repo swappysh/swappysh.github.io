@@ -199,11 +199,6 @@
   .profile-section .profile-img {
     visibility: hidden;
   }
-
-  // The menu icon has no fill of its own, so it stays black on the dusk panels without this.
-  .menu-trigger svg {
-    fill: currentColor;
-  }
 }
 
 .sunset-caption {

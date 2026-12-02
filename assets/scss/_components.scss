@@ -363,7 +363,8 @@
   display: none;
   transition: color 150ms ease, border-color 150ms ease;
 
-  svg { width: 20px; height: 20px; }
+  // The icon SVG has no fill of its own; without this it stays black on dark headers.
+  svg { width: 20px; height: 20px; fill: currentColor; }
 
   &:hover {
     color: var(--text);
