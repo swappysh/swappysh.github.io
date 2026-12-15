@@ -24,7 +24,7 @@ Saved places to try or go back to. Pins aren't ratings.
 </select>
 <div id="sf-food-map" role="region" aria-label="Map of saved San Francisco food and café spots" style="height:clamp(330px,58vh,480px);width:100%;background:#e9eef0;border-radius:8px;isolation:isolate"></div>
 <p id="sf-food-map-note" aria-live="polite"></p>
-<script defer src="/js/sf-food-map.js?v=2"></script>
+<script defer src="/js/sf-food-map.js?v=3"></script>
 </div>
 
 [Open the map of all 43 spots in Google Maps](https://www.google.com/maps/d/viewer?mid=1_TaPm3oGaFzyM4F3gE5eMCRDTNKxtW0)
