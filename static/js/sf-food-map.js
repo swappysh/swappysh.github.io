@@ -7,7 +7,7 @@
   if (!panel || !view || !chooser || !message) return;
 
   const visited = new Set(["Burma Superstar","Mamahuhu","Sforno Pizzeria Napoletana","Bi-Rite Creamery","Cinderella Bakery & Cafe","Sana’a Cafe","Stonemill Matcha"]);
-  const toTry = new Set(["Chīsai Sushi Club","City View Restaurant","Delicious Dim Sum","Dumpling Home","Juniper","Philmore Creamery","Supreme Dumplings Stonestown","Tony’s Pizza Napoletana"]);
+  const toTry = new Set(["Chīsai Sushi Club","City View Restaurant","Delicious Dim Sum","Dumpling Home","Juniper","Philmore Creamery","Supreme Dumplings Stonestown","Tony’s Pizza Napoletana","Jina Bakes","Kahnfections"]);
   const status = n => visited.has(n) ? 'visited' : toTry.has(n) ? 'todo' : 'unknown';
   const statuses = {visited: ['Visited', '#217953'], todo: ['Still to try', '#ad5c04'], unknown: ['Visit status unknown', '#185d8d']};
   const normal = [37.764, -122.453];
