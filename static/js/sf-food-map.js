@@ -6,8 +6,12 @@
   const message = document.getElementById('sf-food-map-note');
   if (!panel || !view || !chooser || !message) return;
 
+  const visited = new Set(["Burma Superstar","Mamahuhu","Sforno Pizzeria Napoletana","Bi-Rite Creamery","Cinderella Bakery & Cafe","Sana’a Cafe","Stonemill Matcha"]);
+  const toTry = new Set(["Chīsai Sushi Club","City View Restaurant","Delicious Dim Sum","Dumpling Home","Juniper","Philmore Creamery","Supreme Dumplings Stonestown","Tony’s Pizza Napoletana"]);
+  const status = n => visited.has(n) ? 'visited' : toTry.has(n) ? 'todo' : 'unknown';
+  const statuses = {visited: ['Visited', '#217953'], todo: ['Still to try', '#ad5c04'], unknown: ['Visit status unknown', '#185d8d']};
   const normal = [37.764, -122.453];
-  let center = [...normal], zoom = 12, active = '', drag = null;
+  let center = [...normal], zoom = 12, active = '', drag = null, filter = 'all', overview = true;
   const el = (type, text) => {
     const node = document.createElement(type);
     if (text) node.textContent = text;
@@ -39,12 +43,12 @@
     controls.append(b);
   }
   function reset() {
-    center = [...normal]; zoom = 12; active = '';
+    center = [...normal]; zoom = view.clientWidth < 350 ? 11 : 12; active = ''; overview = true;
     chooser.value = ''; message.replaceChildren(); draw();
   }
-  control('+', 'Zoom in', () => { zoom = Math.min(17,zoom+1); draw(); });
-  control('−', 'Zoom out', () => { zoom = Math.max(10,zoom-1); draw(); });
-  control('Reset', 'Show all 43 places', reset);
+  control('+', 'Zoom in', () => { overview = false; zoom = Math.min(17,zoom+1); draw(); });
+  control('−', 'Zoom out', () => { overview = false; zoom = Math.max(10,zoom-1); draw(); });
+  control('Reset', 'Reset map view', () => { filterSelect.value = 'all'; applyFilter(); });
   view.append(controls);
   const credit = el('a','© OpenStreetMap contributors');
   credit.href = 'https://www.openstreetmap.org/copyright';
@@ -59,19 +63,44 @@
     const spot = spots.find(s => s[0] === name);
     if (!spot) { reset(); return; }
     active = name; chooser.value = name;
-    if (recenter) { center = [spot[1],spot[2]]; zoom = 14; }
+    if (recenter) { center = [spot[1],spot[2]]; zoom = 14; overview = false; }
     const title = el('strong',name);
     const a = el('a','Open in Google Maps');
     a.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name + ' San Francisco');
-    message.replaceChildren(title, document.createTextNode(' · ' + spot[3] + ' · Want to go or revisit · '), a);
+    message.replaceChildren(title, document.createTextNode(' · ' + spot[3] + ' · ' + statuses[status(name)][0] + ' · '), a);
     draw();
   }
-  for (const s of [...spots].sort((a,b)=>a[0].localeCompare(b[0]))) chooser.add(new Option(s[0],s[0]));
+  const filterLabel = el('label', 'Filter by visit status');
+  const filterSelect = el('select');
+  filterSelect.id = 'sf-food-status';
+  filterLabel.htmlFor = filterSelect.id;
+  filterSelect.style.cssText = 'display:block;max-width:100%;margin:0.35rem 0 0.45rem;padding:0.4rem;font:inherit';
+  filterSelect.add(new Option('All statuses', 'all'));
+  for (const [key, [label]] of Object.entries(statuses)) filterSelect.add(new Option(label, key));
+  const legend = el('p');
+  legend.style.cssText = 'display:flex;flex-wrap:wrap;gap:0.25rem 0.85rem;margin:0 0 0.75rem;font-size:0.875rem';
+  for (const [label, color] of Object.values(statuses)) {
+    const item = el('span'), dot = el('span', '●');
+    dot.setAttribute('aria-hidden', 'true'); dot.style.color = color;
+    item.append(dot, document.createTextNode(' ' + label)); legend.append(item);
+  }
+  view.before(filterLabel, filterSelect, legend);
+  const sorted = [...spots].sort((a,b)=>a[0].localeCompare(b[0]));
+  const matches = n => filter === 'all' || status(n) === filter;
+  function applyFilter() {
+    filter = filterSelect.value;
+    const shown = sorted.filter(([n]) => matches(n));
+    chooser.replaceChildren(new Option('All ' + shown.length + ' matching places', ''));
+    for (const [n] of shown) chooser.add(new Option(n,n));
+    reset();
+  }
+  filterSelect.addEventListener('change', applyFilter);
   chooser.addEventListener('change',()=>choose(chooser.value,true));
 
   function draw() {
     const w=view.clientWidth, h=view.clientHeight;
     if (!w || !h) return;
+    if (overview) zoom = w < 350 ? 11 : 12;
     const [cx,cy]=project(...center,zoom), left=cx-w/2, top=cy-h/2;
     const keys=new Set();
     for (let x=Math.floor(left/256);x<=Math.floor((left+w)/256);x++) {
@@ -91,18 +120,20 @@
     for (const img of [...tiles.children]) if(!keys.has(img.dataset.tile))img.remove();
     pins.replaceChildren();
     for(const [n,lat,lon] of spots) {
+      if (!matches(n)) continue;
       const [x,y]=project(lat,lon,zoom);
       if(x-left<0||x-left>w||y-top<0||y-top>h) continue;
       const b=el('button');
-      b.type='button'; b.setAttribute('aria-label',n); b.title=n; b.tabIndex=-1;
+      b.type='button'; b.setAttribute('aria-label',n); b.title=n+' · '+statuses[status(n)][0]; b.tabIndex=-1;
       const selected = active===n;
       b.style.cssText='position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-50%);padding:0;border:2px solid white;border-radius:50%;box-shadow:0 1px 4px #172333;'+
-        (selected?'z-index:2;background:#c44727;width:20px;height:20px':'background:#185d8d;width:15px;height:15px');
+        'background:'+statuses[status(n)][1]+';'+(selected?'z-index:2;width:20px;height:20px':'width:15px;height:15px');
       b.style.left=(x-left)+'px'; b.style.top=(y-top)+'px';
       b.addEventListener('click',()=>choose(n,false)); pins.append(b);
     }
   }
   function pan(dx,dy) {
+    overview = false;
     const [x,y]=project(...center,zoom);
     const [lat,lon]=unproject(x+dx,y+dy,zoom);
     center=[Math.max(37.60,Math.min(37.93,lat)),Math.max(-122.70,Math.min(-122.20,lon))];
@@ -128,5 +159,5 @@
   for(const name of ['pointerup','pointercancel','lostpointercapture'])view.addEventListener(name,()=>{drag=null;view.style.cursor='grab';});
   if(window.ResizeObserver)new ResizeObserver(draw).observe(view);
   else window.addEventListener('resize',draw);
-  draw();
+  applyFilter();
 })();
