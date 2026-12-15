@@ -13,9 +13,59 @@ description = "A running list of good places to eat, hike, and sit with coffee, 
 - Palak paneer is the dish I actually cook at home when I want something real instead of ordering in.
 - Spots jotted down to try or go back to: Terun Pizza, Ramen Kowa, La Bodeguita del Medio, Indo.
 
+### SF spots to try or revisit
+
+**Restaurants**
+
+- [Burma Superstar](https://www.google.com/maps/search/?api=1&query=Burma%20Superstar%20San%20Francisco)
+- [Chīsai Sushi Club](https://www.google.com/maps/search/?api=1&query=Ch%C4%ABsai%20Sushi%20Club%20San%20Francisco)
+- [City View Restaurant](https://www.google.com/maps/search/?api=1&query=City%20View%20Restaurant%20San%20Francisco)
+- [Delicious Dim Sum](https://www.google.com/maps/search/?api=1&query=Delicious%20Dim%20Sum%20San%20Francisco)
+- [Dumpling Home](https://www.google.com/maps/search/?api=1&query=Dumpling%20Home%20San%20Francisco)
+- [Enjoy Vegetarian](https://www.google.com/maps/search/?api=1&query=Enjoy%20Vegetarian%20San%20Francisco)
+- [Flour + Water](https://www.google.com/maps/search/?api=1&query=Flour%20%2B%20Water%20San%20Francisco)
+- [Foreign Cinema](https://www.google.com/maps/search/?api=1&query=Foreign%20Cinema%20San%20Francisco)
+- [Good Mong Kok Bakery](https://www.google.com/maps/search/?api=1&query=Good%20Mong%20Kok%20Bakery%20San%20Francisco)
+- [HINODEYA Ramen Japantown](https://www.google.com/maps/search/?api=1&query=HINODEYA%20Ramen%20Japantown%20San%20Francisco)
+- [Hon’s Wun-Tun House](https://www.google.com/maps/search/?api=1&query=Hon%E2%80%99s%20Wun-Tun%20House%20San%20Francisco)
+- [Kava Indian and Himalayan Cuisine](https://www.google.com/maps/search/?api=1&query=Kava%20Indian%20and%20Himalayan%20Cuisine%20San%20Francisco)
+- [Khao Tiew](https://www.google.com/maps/search/?api=1&query=Khao%20Tiew%20San%20Francisco)
+- [Lokma](https://www.google.com/maps/search/?api=1&query=Lokma%20San%20Francisco)
+- [Loveski Jackson Square](https://www.google.com/maps/search/?api=1&query=Loveski%20Jackson%20Square%20San%20Francisco)
+- [Mamahuhu](https://www.google.com/maps/search/?api=1&query=Mamahuhu%20San%20Francisco)
+- [Mr. Charlie’s Told Me So](https://www.google.com/maps/search/?api=1&query=Mr.%20Charlie%E2%80%99s%20Told%20Me%20So%20San%20Francisco)
+- [Nepa Indian Cuisine](https://www.google.com/maps/search/?api=1&query=Nepa%20Indian%20Cuisine%20San%20Francisco)
+- [Rice Roll Express](https://www.google.com/maps/search/?api=1&query=Rice%20Roll%20Express%20San%20Francisco)
+- [Sforno Pizzeria Napoletana](https://www.google.com/maps/search/?api=1&query=Sforno%20Pizzeria%20Napoletana%20San%20Francisco)
+- [Supreme Dumplings Stonestown](https://www.google.com/maps/search/?api=1&query=Supreme%20Dumplings%20Stonestown%20San%20Francisco)
+- [The Morris](https://www.google.com/maps/search/?api=1&query=The%20Morris%20San%20Francisco)
+- [Tony’s Pizza Napoletana](https://www.google.com/maps/search/?api=1&query=Tony%E2%80%99s%20Pizza%20Napoletana%20San%20Francisco)
+- [Toyose](https://www.google.com/maps/search/?api=1&query=Toyose%20San%20Francisco)
+- [Z & Y Restaurant](https://www.google.com/maps/search/?api=1&query=Z%20%26%20Y%20Restaurant%20San%20Francisco)
+
+**Bakeries, sweets & boba**
+
+- [AA Bakery & Cafe](https://www.google.com/maps/search/?api=1&query=AA%20Bakery%20%26%20Cafe%20San%20Francisco)
+- [BaklavaStory](https://www.google.com/maps/search/?api=1&query=BaklavaStory%20San%20Francisco)
+- [Banán Noe Valley](https://www.google.com/maps/search/?api=1&query=Ban%C3%A1n%20Noe%20Valley%20San%20Francisco)
+- [Bi-Rite Creamery](https://www.google.com/maps/search/?api=1&query=Bi-Rite%20Creamery%20San%20Francisco)
+- [Bones Bagels](https://www.google.com/maps/search/?api=1&query=Bones%20Bagels%20San%20Francisco)
+- [By Me Boba Tea](https://www.google.com/maps/search/?api=1&query=By%20Me%20Boba%20Tea%20San%20Francisco)
+- [Cinderella Bakery & Cafe](https://www.google.com/maps/search/?api=1&query=Cinderella%20Bakery%20%26%20Cafe%20San%20Francisco)
+- [Jina Bakes](https://www.google.com/maps/search/?api=1&query=Jina%20Bakes%20San%20Francisco)
+- [Juniper](https://www.google.com/maps/search/?api=1&query=Juniper%20San%20Francisco)
+- [Kahnfections](https://www.google.com/maps/search/?api=1&query=Kahnfections%20San%20Francisco)
+- [Little Sweet](https://www.google.com/maps/search/?api=1&query=Little%20Sweet%20San%20Francisco)
+- [Na Ya Dessert Cafe](https://www.google.com/maps/search/?api=1&query=Na%20Ya%20Dessert%20Cafe%20San%20Francisco)
+- [Philmore Creamery](https://www.google.com/maps/search/?api=1&query=Philmore%20Creamery%20San%20Francisco)
+
 ## Coffee
 
-List started, add more as I go.
+- [Black Bird Bookstore & Café](https://www.google.com/maps/search/?api=1&query=Black%20Bird%20Bookstore%20%26%20Caf%C3%A9%20San%20Francisco)
+- [Fox and Lion Bread](https://www.google.com/maps/search/?api=1&query=Fox%20and%20Lion%20Bread%20San%20Francisco)
+- [Sana’a Cafe](https://www.google.com/maps/search/?api=1&query=Sana%E2%80%99a%20Cafe%20San%20Francisco)
+- [Side Characters](https://www.google.com/maps/search/?api=1&query=Side%20Characters%20San%20Francisco)
+- [Stonemill Matcha](https://www.google.com/maps/search/?api=1&query=Stonemill%20Matcha%20San%20Francisco)
 
 ## Hiking & trails
 
