@@ -13,6 +13,14 @@ description = "A running list of good places to eat, hike, and sit with coffee, 
 - Palak paneer is the dish I actually cook at home when I want something real instead of ordering in.
 - Spots jotted down to try or go back to: Terun Pizza, Ramen Kowa, La Bodeguita del Medio, Indo.
 
+### Map: want to go or revisit
+
+Saved places to try or go back to. Pins aren't ratings.
+
+<iframe src="https://www.google.com/maps/d/embed?mid=1_TaPm3oGaFzyM4F3gE5eMCRDTNKxtW0&amp;ll=37.76408537924938%2C-122.4530099&amp;z=12" title="San Francisco food and cafés: want to go or revisit" width="100%" height="460" style="width:100%;border:0;border-radius:8px" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+
+[Open the map in Google Maps](https://www.google.com/maps/d/viewer?mid=1_TaPm3oGaFzyM4F3gE5eMCRDTNKxtW0)
+
 ### SF spots to try or revisit
 
 **Restaurants**
